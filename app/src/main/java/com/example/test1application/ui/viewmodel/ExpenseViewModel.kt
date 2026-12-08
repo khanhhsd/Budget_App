@@ -44,7 +44,15 @@ class ExpenseViewModel : ViewModel() {
             val result = ReceiptScanner.scan(context, uri)
             result.fold(
                 onSuccess = { parsed ->
-                    _scanUiState.value = ScanUiState.Success(parsed)
+                    _scanUiState.value =
+                        if (parsed.amount == null && parsed.date == null && parsed.merchant == null) {
+                            ScanUiState.Error(
+                                "Không đọc được số tiền, ngày hay tên cửa hàng. " +
+                                    "Hãy chụp lại thẳng, đủ sáng, hoặc nhập thủ công."
+                            )
+                        } else {
+                            ScanUiState.Success(parsed)
+                        }
                 },
                 onFailure = { err ->
                     _scanUiState.value = ScanUiState.Error(err.localizedMessage ?: "Lỗi quét ảnh")

@@ -2,6 +2,7 @@ package com.example.test1application.ui.screens
 
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -133,9 +134,23 @@ fun AddTransactionScreen(
                 }
                 val receiptDate = state.receipt.date
                 // Bỏ qua ngày trong tương lai (thường do OCR đọc sai).
-                if (receiptDate != null && !receiptDate.isAfter(LocalDate.now())) {
-                    selectedDate = receiptDate
+                val dateFilled = receiptDate != null && !receiptDate.isAfter(LocalDate.now())
+                if (dateFilled) {
+                    selectedDate = receiptDate!!
                 }
+                // Báo cho người dùng biết ô nào đã được điền, ô nào cần nhập tay.
+                val filled = listOfNotNull(
+                    "số tiền".takeIf { state.receipt.amount != null },
+                    "ngày".takeIf { dateFilled },
+                    "tên cửa hàng".takeIf { state.receipt.merchant != null }
+                )
+                val message = buildString {
+                    if (filled.isEmpty()) append("Không điền được ô nào.")
+                    else append("Đã điền ").append(filled.joinToString(", ")).append(".")
+                    if (state.receipt.amount == null) append(" Không thấy tổng tiền, hãy nhập tay.")
+                    else append(" Hãy kiểm tra lại trước khi lưu.")
+                }
+                Toast.makeText(context, message, Toast.LENGTH_LONG).show()
                 viewModel.resetScan()
             }
         }
